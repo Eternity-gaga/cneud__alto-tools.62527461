@@ -256,13 +256,6 @@ def parse_arguments():
 
 
 def walker(inputs, fnfilter=lambda fn: True):
-    """
-    Returns all file names in inputs, and recursively for directories.
-
-    If an input is
-    - a file:      return as is
-    - a directory: return all files in it, recursively, filtered by fnfilter.
-    """
     for i in inputs:
         if os.path.isfile(i):
             yield i
@@ -271,6 +264,13 @@ def walker(inputs, fnfilter=lambda fn: True):
                 for f in files:
                     if fnfilter(f):
                         yield os.path.join(root, f)
+    """
+    Returns all file names in inputs, and recursively for directories.
+
+    If an input is
+    - a file:      return as is
+    - a directory: return all files in it, recursively, filtered by fnfilter.
+    """
 
 
 def main():
