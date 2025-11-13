@@ -15,43 +15,25 @@ __version__ = "0.1.0"
 
 def alto_parse(alto, **kargs):
     """Convert ALTO xml file to element tree"""
-    try:
-        xml = ET.parse(alto, **kargs)
-    except ET.ParseError as e:
-        print(f"Parser Error in file '{alto}': {e}")
-    # Register ALTO namespaces
-    # https://www.loc.gov/standards/alto/ | https://github.com/altoxml
-    # alto-bnf (unofficial) BnF ALTO dialect - for further info see
-    # http://bibnum.bnf.fr/alto_prod/documentation/alto_prod.html
-    namespace = {
-        "alto-1": "http://schema.ccs-gmbh.com/ALTO",
-        "alto-1-xsd": "http://schema.ccs-gmbh.com/ALTO/alto-1-4.xsd",
-        "alto-2": "http://www.loc.gov/standards/alto/ns-v2#",
-        "alto-2-xsd": "https://www.loc.gov/standards/alto/alto.xsd",
-        "alto-3": "http://www.loc.gov/standards/alto/ns-v3#",
-        "alto-3-xsd": "http://www.loc.gov/standards/alto/v3/alto.xsd",
-        "alto-4": "http://www.loc.gov/standards/alto/ns-v4#",
-        "alto-4-xsd": "http://www.loc.gov/standards/alto/v4/alto.xsd",
-        "alto-bnf": "http://bibnum.bnf.fr/ns/alto_prod",
-    }
-    # Extract namespace from document root
-    if "http://" in str(xml.getroot().tag.split("}")[0].strip("{")):
-        xmlns = xml.getroot().tag.split("}")[0].strip("{")
+    """TODO: Implement this function"""
+    if isinstance(alto, str):
+        # If input is a filename string, open the file
+        alto = open(alto, 'r', encoding='utf-8')
+    
+    # Parse the XML content
+    if 'parser' in kargs:
+        xml = ET.parse(alto, parser=kargs['parser'])
     else:
-        try:
-            ns = xml.getroot().attrib
-            xmlns = str(ns).split(" ")[1].strip("}").strip("'")
-        except IndexError:
-            sys.stderr.write(
-                f'\nERROR: File "{alto.name}": no namespace declaration found.'
-            )
-            xmlns = "no_namespace_found"
-    if xmlns in namespace.values():
-        return alto, xml, xmlns
-    else:
-        sys.stdout.write(
-            f'\nERROR: File "{alto.name}": namespace {xmlns} is not registered.\n'
-        )
+        xml = ET.parse(alto)
+    
+    # Get the root element
+    root = xml.getroot()
+    
+    # Extract the namespace from the root element
+    xmlns = re.match(r'\{.*\}', root.tag).group(0) if root.tag.startswith('{') else ''
+    
+    # Return the file object, parsed XML, and namespace
+    return alto, xml, xmlns
 
 
 def alto_text(xml, xmlns):
