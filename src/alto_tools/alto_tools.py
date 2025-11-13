@@ -15,10 +15,6 @@ __version__ = "0.1.0"
 
 def alto_parse(alto, **kargs):
     """Convert ALTO xml file to element tree"""
-    try:
-        xml = ET.parse(alto, **kargs)
-    except ET.ParseError as e:
-        print(f"Parser Error in file '{alto}': {e}")
     # Register ALTO namespaces
     # https://www.loc.gov/standards/alto/ | https://github.com/altoxml
     # alto-bnf (unofficial) BnF ALTO dialect - for further info see
