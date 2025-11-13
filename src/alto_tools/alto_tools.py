@@ -19,6 +19,7 @@ def alto_parse(alto, **kargs):
         xml = ET.parse(alto, **kargs)
     except ET.ParseError as e:
         print(f"Parser Error in file '{alto}': {e}")
+        return
     # Register ALTO namespaces
     # https://www.loc.gov/standards/alto/ | https://github.com/altoxml
     # alto-bnf (unofficial) BnF ALTO dialect - for further info see
