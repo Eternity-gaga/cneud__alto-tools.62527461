@@ -265,12 +265,12 @@ def walker(inputs, fnfilter=lambda fn: True):
     """
     for i in inputs:
         if os.path.isfile(i):
-            yield i
-        else:
             for root, _, files in os.walk(i):
                 for f in files:
                     if fnfilter(f):
                         yield os.path.join(root, f)
+        else:
+            yield i
 
 
 def main():
