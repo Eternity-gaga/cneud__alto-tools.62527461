@@ -178,81 +178,57 @@ def alto_statistics(alto, xml, xmlns):
 
 
 def parse_arguments():
+    """Parse command line arguments for ALTO Tools"""
     parser = argparse.ArgumentParser(
-        description="ALTO Tools: simple tools for performing various operations on ALTO xml files",
-        add_help=True,
-        prog="alto_tools.py",
-        usage="python %(prog)s INPUT [option]",
+        description="ALTO Tools: simple tools for performing various operations on ALTO xml files"
     )
     parser.add_argument(
-        "INPUT", nargs="+", help="path to ALTO file or directory containing ALTO files"
+        "INPUT",
+        nargs="+",
+        help="ALTO XML file(s) and/or directory/directories containing ALTO XML files",
     )
-    g = parser.add_mutually_exclusive_group()
-    g.add_argument(
-        "-v",
-        "--version",
-        action="version",
-        version=__version__,
-        help="show version number and exit",
-    )
-    g.add_argument(
-        "-c",
-        "--confidence",
-        action="store_true",
-        default=False,
-        dest="confidence",
-        help="extract mean OCR word confidence score",
-    )
-    g.add_argument(
+    parser.add_argument(
         "-t",
         "--text",
         action="store_true",
-        default=False,
-        dest="text",
-        help="extract UTF8-encoded text content",
+        help="extract text content from ALTO XML file(s)",
     )
-    g.add_argument(
+    parser.add_argument(
         "-i",
         "--illustrations",
         action="store_true",
-        default=False,
-        dest="illustrations",
-        help="extract bounding boxes of illustrations",
+        help="extract bounding box coordinates of illustration regions",
     )
-    g.add_argument(
+    parser.add_argument(
         "-g",
         "--graphics",
         action="store_true",
-        default=False,
-        dest="graphics",
-        help="extract bounding boxes of graphical elements",
+        help="extract bounding box coordinates of graphical elements",
     )
-    g.add_argument(
+    parser.add_argument(
+        "-c",
+        "--confidence",
+        action="store_true",
+        help="calculate mean word confidence score",
+    )
+    parser.add_argument(
         "-s",
         "--statistics",
         action="store_true",
-        default=False,
-        dest="statistics",
         help="extract statistical information",
+    )
+    parser.add_argument(
+        "-f",
+        "--file-encoding",
+        default="utf-8",
+        help="file encoding (default: utf-8)",
     )
     parser.add_argument(
         "-x",
         "--xml-encoding",
-        action="store_true",
-        default=None,
-        dest="xml_encoding",
-        help="XML encoding",
+        help="XML encoding (default: unicode); set to 'auto' to detect from XML declaration",
     )
-    parser.add_argument(
-        "-e",
-        "--file-encoding",
-        action="store_true",
-        default="UTF-8",
-        dest="file_encoding",
-        help="file encoding",
-    )
-    args = parser.parse_args()
-    return args
+    return parser.parse_args()
 
 
 def walker(inputs, fnfilter=lambda fn: True):
