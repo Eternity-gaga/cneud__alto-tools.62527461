@@ -274,54 +274,34 @@ def walker(inputs, fnfilter=lambda fn: True):
 
 
 def main():
-    if sys.version_info < (3, 0):
-        sys.stdout.write("Python 3 is required.\n")
-        sys.exit(-1)
-
+    """Main function that processes ALTO files based on command line arguments"""
     args = parse_arguments()
-    if not len(sys.argv) > 2:
-        sys.stdout.write("\nNo operation specified, ")
-        os.system("python alto_tools.py -h")
-        sys.exit(-1)
-    else:
-        fnfilter = lambda fn: fn.endswith(".xml") or fn.endswith(".alto")
-        confidence_sum = 0
-        for filename in walker(args.INPUT, fnfilter):
-            try:
-                if args.xml_encoding:
-                    xml_encoding = args.xml_encoding
-                    if xml_encoding == "auto":
-                        with open(filename, "rb") as f:
-                            m = re.search(
-                                'encoding="(.*?)"', f.read(45).decode("utf-8")
-                            )
-                            xml_encoding = m.group(1)
-                    xmlp = ET.XMLParser(encoding=xml_encoding)
-                    alto, xml, xmlns = alto_parse(filename, parser=xmlp)
-                else:
-                    with open(filename, "r", encoding=args.file_encoding) as alto:
-                        alto, xml, xmlns = alto_parse(alto)
-            except IndexError:
-                continue
-            except ET.ParseError as e:
-                print("Error parsing %s" % filename, file=sys.stderr)
-                raise e
-            if args.confidence:
-                confidence_sum += alto_confidence(alto, xml, xmlns)
-            if args.text:
-                alto_text(xml, xmlns)
-            if args.illustrations:
-                alto_illustrations(alto, xml, xmlns)
-            if args.graphics:
-                alto_graphics(alto, xml, xmlns)
-            if args.statistics:
-                alto_statistics(alto, xml, xmlns)
-        number_of_files = len(list(walker(args.INPUT, fnfilter)))
-        if number_of_files >= 2:
-            if args.confidence:
-                print(
-                    f"\n\nConfidence of folder: {round(confidence_sum / number_of_files, 2)}"
-                )
+    
+    # Filter for XML files if no specific extension is given
+    def filter_files(f):
+        return f.lower().endswith('.xml') or not os.path.splitext(f)[1]
+    
+    # Process each input file
+    for alto_file in walker(args.INPUT, filter_files):
+        try:
+            with open(alto_file, 'r', encoding=args.file_encoding) as alto:
+                result = alto_parse(alto, encoding=args.xml_encoding)
+                if result:
+                    alto, xml, xmlns = result
+                    
+                    if args.text:
+                        alto_text(xml, xmlns)
+                    if args.illustrations:
+                        alto_illustrations(alto, xml, xmlns)
+                    if args.graphics:
+                        alto_graphics(alto, xml, xmlns)
+                    if args.confidence:
+                        alto_confidence(alto, xml, xmlns)
+                    if args.statistics:
+                        alto_statistics(alto, xml, xmlns)
+                        
+        except IOError as e:
+            sys.stderr.write(f"Error processing file {alto_file}: {e}\n")
 
 
 if __name__ == "__main__":
