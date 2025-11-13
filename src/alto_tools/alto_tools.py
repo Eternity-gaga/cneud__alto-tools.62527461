@@ -287,25 +287,6 @@ def main():
         fnfilter = lambda fn: fn.endswith(".xml") or fn.endswith(".alto")
         confidence_sum = 0
         for filename in walker(args.INPUT, fnfilter):
-            try:
-                if args.xml_encoding:
-                    xml_encoding = args.xml_encoding
-                    if xml_encoding == "auto":
-                        with open(filename, "rb") as f:
-                            m = re.search(
-                                'encoding="(.*?)"', f.read(45).decode("utf-8")
-                            )
-                            xml_encoding = m.group(1)
-                    xmlp = ET.XMLParser(encoding=xml_encoding)
-                    alto, xml, xmlns = alto_parse(filename, parser=xmlp)
-                else:
-                    with open(filename, "r", encoding=args.file_encoding) as alto:
-                        alto, xml, xmlns = alto_parse(alto)
-            except IndexError:
-                continue
-            except ET.ParseError as e:
-                print("Error parsing %s" % filename, file=sys.stderr)
-                raise e
             if args.confidence:
                 confidence_sum += alto_confidence(alto, xml, xmlns)
             if args.text:
