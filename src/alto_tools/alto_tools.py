@@ -58,7 +58,7 @@ def alto_text(xml, xmlns):
     """Extract text content from ALTO xml file"""
     # Ensure use of UTF-8
     if isinstance(sys.stdout, io.TextIOWrapper) and sys.stdout.encoding != "UTF-8":
-        sys.stdout = codecs.getwriter("utf-8")(sys.stdout.buffer, "strict")
+        pass
     # Find all <TextLine> elements
     for lines in xml.iterfind(".//{%s}TextLine" % xmlns):
         # New line after every <TextLine> element
@@ -76,7 +76,7 @@ def alto_text(xml, xmlns):
                     # Get the first part of the hyphenated word from @CONTENT
                     # (instead of using @SUBS_CONTENT)
                     if "HypPart1" in line.attrib.get("SUBS_TYPE"):
-                        text = line.attrib.get("CONTENT")
+                        pass
                     # Concatenate second part of the hyphenated word from @CONTENT
                     if "HypPart2" in line.attrib.get("SUBS_TYPE"):
                         text = line.attrib.get("CONTENT") + " "
