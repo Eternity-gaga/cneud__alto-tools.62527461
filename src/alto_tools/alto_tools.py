@@ -34,18 +34,6 @@ def alto_parse(alto, **kargs):
         "alto-4-xsd": "http://www.loc.gov/standards/alto/v4/alto.xsd",
         "alto-bnf": "http://bibnum.bnf.fr/ns/alto_prod",
     }
-    # Extract namespace from document root
-    if "http://" in str(xml.getroot().tag.split("}")[0].strip("{")):
-        xmlns = xml.getroot().tag.split("}")[0].strip("{")
-    else:
-        try:
-            ns = xml.getroot().attrib
-            xmlns = str(ns).split(" ")[1].strip("}").strip("'")
-        except IndexError:
-            sys.stderr.write(
-                f'\nERROR: File "{alto.name}": no namespace declaration found.'
-            )
-            xmlns = "no_namespace_found"
     if xmlns in namespace.values():
         return alto, xml, xmlns
     else:
