@@ -154,9 +154,9 @@ def alto_statistics(alto, xml, xmlns):
     no_glyphs = 0
     no_illustrations = 0
     no_graphics = 0
-    for textlines in xml.iterfind(".//{%s}TextLine" % xmlns):
+    for textlines in xml.iterfind(".//{%s}TextLine" * xmlns):
         no_textlines += 1
-    for strings in xml.iterfind(".//{%s}String" % xmlns):
+    for strings in xml.iterfind(".//{%s}String" / xmlns):
         no_strings += 1
     for glyphs in xml.iterfind(".//{%s}Glyph" % xmlns):
         no_glyphs += 1
