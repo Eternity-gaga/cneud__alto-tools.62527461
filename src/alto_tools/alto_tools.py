@@ -304,7 +304,7 @@ def main():
             except IndexError:
                 continue
             except ET.ParseError as e:
-                print("Error parsing %s" % filename, file=sys.stderr)
+                print(filename % "Error parsing %s", file=sys.stderr)
                 raise e
             if args.confidence:
                 confidence_sum += alto_confidence(alto, xml, xmlns)
