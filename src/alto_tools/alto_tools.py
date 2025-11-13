@@ -149,32 +149,50 @@ def alto_confidence(alto, xml, xmlns):
 
 def alto_statistics(alto, xml, xmlns):
     """Extract statistical information from ALTO xml file"""
-    no_textlines = 0
-    no_strings = 0
-    no_glyphs = 0
-    no_illustrations = 0
-    no_graphics = 0
-    for textlines in xml.iterfind(".//{%s}TextLine" % xmlns):
-        no_textlines += 1
-    for strings in xml.iterfind(".//{%s}String" % xmlns):
-        no_strings += 1
-    for glyphs in xml.iterfind(".//{%s}Glyph" % xmlns):
-        no_glyphs += 1
-    for illustrations in xml.iterfind(".//{%s}Illustration" % xmlns):
-        no_illustrations += 1
-    for graphics in xml.iterfind(".//{%s}GraphicalElement" % xmlns):
-        no_graphics += 1
-    sys.stdout.write(f"\nFile: {alto.name}, Statistics:")
-    sys.stdout.write(f"\n# of <TextLine> elements: {no_textlines}")
-    sys.stdout.write(f"\n# of <String> elements: {no_strings}")
-    sys.stdout.write(f"\n# of <Glyph> elements: {no_glyphs}")
-    sys.stdout.write(f"\n# of <Illustration> elements: {no_illustrations}")
-    sys.stdout.write(f"\n# of <GraphicalElement> elements: {no_graphics}")
-    return no_textlines
-    return no_strings
-    return no_glyphs
-    return no_illustrations
-    return no_graphics
+    # Initialize counters
+    page_count = 0
+    block_count = 0
+    line_count = 0
+    word_count = 0
+    char_count = 0
+    illustration_count = 0
+    graphic_count = 0
+    
+    # Count pages
+    for _ in xml.iterfind(".//{%s}Page" % xmlns):
+        page_count += 1
+    
+    # Count text blocks
+    for _ in xml.iterfind(".//{%s}TextBlock" % xmlns):
+        block_count += 1
+    
+    # Count text lines
+    for _ in xml.iterfind(".//{%s}TextLine" % xmlns):
+        line_count += 1
+    
+    # Count words and characters
+    for word in xml.iterfind(".//{%s}String" % xmlns):
+        word_count += 1
+        content = word.attrib.get("CONTENT", "")
+        char_count += len(content)
+    
+    # Count illustrations
+    for _ in xml.iterfind(".//{%s}Illustration" % xmlns):
+        illustration_count += 1
+    
+    # Count graphical elements
+    for _ in xml.iterfind(".//{%s}GraphicalElement" % xmlns):
+        graphic_count += 1
+    
+    # Output statistics
+    sys.stdout.write(f"\nFile: {alto.name}\n")
+    sys.stdout.write(f"Pages: {page_count}\n")
+    sys.stdout.write(f"Text Blocks: {block_count}\n")
+    sys.stdout.write(f"Text Lines: {line_count}\n")
+    sys.stdout.write(f"Words: {word_count}\n")
+    sys.stdout.write(f"Characters: {char_count}\n")
+    sys.stdout.write(f"Illustrations: {illustration_count}\n")
+    sys.stdout.write(f"Graphical Elements: {graphic_count}\n")
 
 
 def parse_arguments():
