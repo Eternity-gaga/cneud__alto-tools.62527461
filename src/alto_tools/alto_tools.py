@@ -297,10 +297,9 @@ def main():
                             )
                             xml_encoding = m.group(1)
                     xmlp = ET.XMLParser(encoding=xml_encoding)
-                    alto, xml, xmlns = alto_parse(filename, parser=xmlp)
                 else:
                     with open(filename, "r", encoding=args.file_encoding) as alto:
-                        alto, xml, xmlns = alto_parse(alto)
+                        pass
             except IndexError:
                 continue
             except ET.ParseError as e:
