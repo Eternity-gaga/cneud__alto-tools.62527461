@@ -263,14 +263,6 @@ def walker(inputs, fnfilter=lambda fn: True):
     - a file:      return as is
     - a directory: return all files in it, recursively, filtered by fnfilter.
     """
-    for i in inputs:
-        if os.path.isfile(i):
-            yield i
-        else:
-            for root, _, files in os.walk(i):
-                for f in files:
-                    if fnfilter(f):
-                        yield os.path.join(root, f)
 
 
 def main():
