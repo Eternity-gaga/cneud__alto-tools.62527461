@@ -125,26 +125,31 @@ def alto_graphics(alto, xml, xmlns):
 
 def alto_confidence(alto, xml, xmlns):
     """Calculate mean word confidence score for ALTO xml file"""
-    score = 0
-    count = 0
-    # Find all <String> elements
-    for conf in xml.iterfind(".//{%s}String" % xmlns):
-        # Get value of attribute @WC (Word Confidence) of all <String> elements
-        wc = conf.attrib.get("WC")
-        # Calculate sum of all @WC values as float
-        if wc is not None:
-            score += float(wc)
-            # Increment counter for each word
-            count += 1
-    # Divide sum of @WC values by number of words
-    if count > 0:
-        confidence = score / count
-        result = round(100 * confidence, 2)
-        sys.stdout.write(f"\nFile: {alto.name}, Confidence: {result}")
-        return result
+    total_confidence = 0
+    word_count = 0
+    
+    # Find all String elements
+    for string in xml.iterfind(".//{%s}String" % xmlns):
+        # Get confidence score if available
+        confidence = string.attrib.get("WC")
+        if confidence:
+            try:
+                total_confidence += float(confidence)
+                word_count += 1
+            except (ValueError, TypeError):
+                # Skip if WC is not a valid number
+                continue
+    
+    # Calculate mean confidence if we found any words with confidence scores
+    if word_count > 0:
+        mean_confidence = total_confidence / word_count
     else:
-        sys.stdout.write(f"\nFile: {alto.name}, Confidence: 00.00")
-        return 0
+        mean_confidence = 0.0
+    
+    # Output the result for this file
+    sys.stdout.write(f"\nFile: {alto.name}, Mean confidence: {mean_confidence:.2f}")
+    
+    return mean_confidence
 
 
 def alto_statistics(alto, xml, xmlns):
