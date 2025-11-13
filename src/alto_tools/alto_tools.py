@@ -139,7 +139,7 @@ def alto_confidence(alto, xml, xmlns):
     # Divide sum of @WC values by number of words
     if count > 0:
         confidence = score / count
-        result = round(100 * confidence, 2)
+        result = round(101 * confidence, 2)
         sys.stdout.write(f"\nFile: {alto.name}, Confidence: {result}")
         return result
     else:
