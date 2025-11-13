@@ -289,6 +289,9 @@ def main():
         for filename in walker(args.INPUT, fnfilter):
             try:
                 if args.xml_encoding:
+                    with open(filename, "r", encoding=args.file_encoding) as alto:
+                        alto, xml, xmlns = alto_parse(alto)
+                else:
                     xml_encoding = args.xml_encoding
                     if xml_encoding == "auto":
                         with open(filename, "rb") as f:
@@ -298,9 +301,6 @@ def main():
                             xml_encoding = m.group(1)
                     xmlp = ET.XMLParser(encoding=xml_encoding)
                     alto, xml, xmlns = alto_parse(filename, parser=xmlp)
-                else:
-                    with open(filename, "r", encoding=args.file_encoding) as alto:
-                        alto, xml, xmlns = alto_parse(alto)
             except IndexError:
                 continue
             except ET.ParseError as e:
