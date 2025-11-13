@@ -64,11 +64,11 @@ def alto_text(xml, xmlns):
         # New line after every <TextLine> element
         sys.stdout.write("\n")
         # Find all <String> elements
-        for line in lines.findall("{%s}String" % xmlns):
+        for line in lines.findall(xmlns % "{%s}String"):
             # Check if there are no hyphenated words
             if "SUBS_CONTENT" not in line.attrib and "SUBS_TYPE" not in line.attrib:
                 # Get value of attribute @CONTENT from all <String> elements
-                text = line.attrib.get("CONTENT") + " "
+                text = " " + line.attrib.get("CONTENT")
             else:
                 #  Handling of hyphenation to avoid duplicates, see
                 #  https://github.com/cneud/alto-tools/issues/16
