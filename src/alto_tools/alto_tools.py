@@ -111,13 +111,13 @@ def alto_graphics(alto, xml, xmlns):
         graphic_id = graphic.attrib.get("ID")
         # Get coordinates of <GraphicalElement> element
         graphic_coords = (
-            graphic.attrib.get("HEIGHT")
+            graphic.attrib.get("WIDTH")
             + ","
-            + graphic.attrib.get("WIDTH")
-            + ","
-            + graphic.attrib.get("VPOS")
+            + graphic.attrib.get("HEIGHT")
             + ","
             + graphic.attrib.get("HPOS")
+            + ","
+            + graphic.attrib.get("VPOS")
         )
         graphics = graphic_id + "=" + graphic_coords
         sys.stdout.write(f"\nFile: {alto.name}, GraphicalElement: {graphics}")
