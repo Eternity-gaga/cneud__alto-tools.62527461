@@ -56,31 +56,23 @@ def alto_parse(alto, **kargs):
 
 def alto_text(xml, xmlns):
     """Extract text content from ALTO xml file"""
-    # Ensure use of UTF-8
-    if isinstance(sys.stdout, io.TextIOWrapper) and sys.stdout.encoding != "UTF-8":
-        sys.stdout = codecs.getwriter("utf-8")(sys.stdout.buffer, "strict")
-    # Find all <TextLine> elements
-    for lines in xml.iterfind(".//{%s}TextLine" % xmlns):
-        # New line after every <TextLine> element
-        sys.stdout.write("\n")
-        # Find all <String> elements
-        for line in lines.findall("{%s}String" % xmlns):
-            # Check if there are no hyphenated words
-            if "SUBS_CONTENT" not in line.attrib and "SUBS_TYPE" not in line.attrib:
-                # Get value of attribute @CONTENT from all <String> elements
-                text = line.attrib.get("CONTENT") + " "
-            else:
-                #  Handling of hyphenation to avoid duplicates, see
-                #  https://github.com/cneud/alto-tools/issues/16
-                if "HypPart1" in line.attrib.get("SUBS_TYPE"):
-                    # Get the first part of the hyphenated word from @CONTENT
-                    # (instead of using @SUBS_CONTENT)
-                    if "HypPart1" in line.attrib.get("SUBS_TYPE"):
-                        text = line.attrib.get("CONTENT")
-                    # Concatenate second part of the hyphenated word from @CONTENT
-                    if "HypPart2" in line.attrib.get("SUBS_TYPE"):
-                        text = line.attrib.get("CONTENT") + " "
-            sys.stdout.write(text)
+    text_content = []
+    # Find all TextBlock elements
+    for text_block in xml.iterfind(".//{%s}TextBlock" % xmlns):
+        block_text = []
+        # Find all TextLine elements within each TextBlock
+        for text_line in text_block.iterfind(".//{%s}TextLine" % xmlns):
+            line_text = []
+            # Find all String elements within each TextLine
+            for string in text_line.iterfind(".//{%s}String" % xmlns):
+                if 'CONTENT' in string.attrib:
+                    line_text.append(string.attrib['CONTENT'])
+            # Join words in the line with spaces and add to block
+            block_text.append(" ".join(line_text))
+        # Join lines in the block with newlines and add to content
+        text_content.append("\n".join(block_text))
+    # Join all blocks with double newlines and print
+    sys.stdout.write("\n\n".join(text_content))
 
 
 def alto_illustrations(alto, xml, xmlns):
