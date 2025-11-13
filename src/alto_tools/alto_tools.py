@@ -63,24 +63,6 @@ def alto_text(xml, xmlns):
     for lines in xml.iterfind(".//{%s}TextLine" % xmlns):
         # New line after every <TextLine> element
         sys.stdout.write("\n")
-        # Find all <String> elements
-        for line in lines.findall("{%s}String" % xmlns):
-            # Check if there are no hyphenated words
-            if "SUBS_CONTENT" not in line.attrib and "SUBS_TYPE" not in line.attrib:
-                # Get value of attribute @CONTENT from all <String> elements
-                text = line.attrib.get("CONTENT") + " "
-            else:
-                #  Handling of hyphenation to avoid duplicates, see
-                #  https://github.com/cneud/alto-tools/issues/16
-                if "HypPart1" in line.attrib.get("SUBS_TYPE"):
-                    # Get the first part of the hyphenated word from @CONTENT
-                    # (instead of using @SUBS_CONTENT)
-                    if "HypPart1" in line.attrib.get("SUBS_TYPE"):
-                        text = line.attrib.get("CONTENT")
-                    # Concatenate second part of the hyphenated word from @CONTENT
-                    if "HypPart2" in line.attrib.get("SUBS_TYPE"):
-                        text = line.attrib.get("CONTENT") + " "
-            sys.stdout.write(text)
 
 
 def alto_illustrations(alto, xml, xmlns):
