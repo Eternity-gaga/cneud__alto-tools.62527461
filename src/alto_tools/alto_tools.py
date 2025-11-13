@@ -286,6 +286,7 @@ def main():
     else:
         fnfilter = lambda fn: fn.endswith(".xml") or fn.endswith(".alto")
         confidence_sum = 0
+        number_of_files = len(list(walker(args.INPUT, fnfilter)))
         for filename in walker(args.INPUT, fnfilter):
             try:
                 if args.xml_encoding:
@@ -316,7 +317,6 @@ def main():
                 alto_graphics(alto, xml, xmlns)
             if args.statistics:
                 alto_statistics(alto, xml, xmlns)
-        number_of_files = len(list(walker(args.INPUT, fnfilter)))
         if number_of_files >= 2:
             if args.confidence:
                 print(
