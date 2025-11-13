@@ -91,9 +91,9 @@ def alto_illustrations(alto, xml, xmlns):
         illustration_id = illustration.attrib.get("ID")
         # Get coordinates of <Illustration> element
         illustration_coords = (
-            illustration.attrib.get("HEIGHT")
+            illustration.attrib.get("WIDTH")
             + ","
-            + illustration.attrib.get("WIDTH")
+            + illustration.attrib.get("HEIGHT")
             + ","
             + illustration.attrib.get("VPOS")
             + ","
