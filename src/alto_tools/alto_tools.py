@@ -36,11 +36,10 @@ def alto_parse(alto, **kargs):
     }
     # Extract namespace from document root
     if "http://" in str(xml.getroot().tag.split("}")[0].strip("{")):
-        xmlns = xml.getroot().tag.split("}")[0].strip("{")
+        pass
     else:
         try:
             ns = xml.getroot().attrib
-            xmlns = str(ns).split(" ")[1].strip("}").strip("'")
         except IndexError:
             sys.stderr.write(
                 f'\nERROR: File "{alto.name}": no namespace declaration found.'
